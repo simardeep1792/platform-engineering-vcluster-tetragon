@@ -1,0 +1,34 @@
+# Cilium configuration for KIND clusters
+# Based on official Cilium documentation: https://docs.cilium.io/en/stable/installation/kind/
+
+# Core Cilium configuration for KIND
+kubeProxyReplacement: true
+k8sServiceHost: blast-radius-poc-control-plane  
+k8sServicePort: 6443
+
+# eBPF host routing for performance
+autoDirectNodeRoutes: true
+ipv4NativeRoutingCIDR: "10.244.0.0/16"
+routingMode: native
+
+# Essential services for kubeProxyReplacement
+hostServices:
+  enabled: true
+externalIPs:
+  enabled: true
+nodePort:
+  enabled: true
+hostPort:
+  enabled: true
+
+# Operator configuration
+operator:
+  replicas: 1
+
+# Hubble observability (optional but recommended for demos)
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true

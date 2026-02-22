@@ -1,0 +1,90 @@
+# Tetragon configuration for runtime security observability
+# Enterprise-grade eBPF-based security monitoring
+
+# Global configuration
+image:
+  repository: quay.io/cilium/tetragon
+  pullPolicy: IfNotPresent
+
+# Tetragon agent configuration
+tetragon:
+  # Enable process execution monitoring
+  enableProcessCred: true
+  enableProcessNs: true
+  
+  # Enable file access monitoring
+  enableNetworkPolicy: true
+  
+  # Grpc configuration
+  grpc:
+    enabled: true
+    address: "localhost:54321"
+  
+  # Export configuration
+  export:
+    stdout:
+      enabled: true
+      format: json
+    filenames:
+    - /var/log/tetragon/tetragon.log
+    
+  # Process filtering configuration
+  processFilter:
+    enabled: true
+
+# Operator configuration
+tetragonOperator:
+  enabled: true
+  image:
+    repository: quay.io/cilium/tetragon-operator
+    pullPolicy: IfNotPresent
+  replicas: 1
+
+# Service monitor for observability
+serviceMonitor:
+  enabled: false
+
+# Priority class for system-level operations
+priorityClassName: system-node-critical
+
+# Host networking for deep system access
+hostNetwork: true
+
+# Tolerations for running on all nodes
+tolerations:
+- operator: Exists
+
+# Node selector for control plane and worker nodes
+nodeSelector: {}
+
+# Resource management
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# Security context
+securityContext:
+  privileged: true
+
+# Enable runtime security policies
+runtimeSecurity:
+  enabled: true
+  
+# Policy enforcement configuration
+policyEnforcement:
+  enabled: true
+  mode: "monitor"  # Start in monitor mode, can be changed to "enforce"
+
+# Log level configuration
+logLevel: info
+
+# Enable metrics collection
+enableMetrics: true
+
+# Kubernetes API server integration
+k8s:
+  enabled: true

@@ -1,0 +1,141 @@
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: shell-execution-detection
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: tetragon-policy
+    app.kubernetes.io/component: security-monitoring
+    policy.tetragon.io/category: runtime-security
+spec:
+  kprobes:
+  - call: "sys_execve"
+    syscall: true
+    args:
+    - index: 0
+      type: "string"
+    - index: 1
+      type: "char_buf"
+      sizeArgIndex: 2
+    - index: 2
+      type: "char_buf"
+      sizeArgIndex: 2
+    selectors:
+    - matchArgs:
+      - index: 0
+        operator: "Postfix"
+        values:
+        - "sh"
+        - "bash"
+        - "dash"
+        - "zsh"
+        - "ash"
+      matchActions:
+      - action: Post
+
+---
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: file-access-monitoring
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: tetragon-policy
+    app.kubernetes.io/component: security-monitoring
+    policy.tetragon.io/category: file-security
+spec:
+  kprobes:
+  - call: "security_file_permission"
+    syscall: false
+    args:
+    - index: 0
+      type: "file"
+    - index: 1
+      type: "int"
+    selectors:
+    - matchArgs:
+      - index: 0
+        operator: "Equal"
+        values:
+        - "/etc/passwd"
+      - index: 1
+        operator: "Equal"
+        values:
+        - "2"  # MAY_WRITE
+      matchActions:
+      - action: Post
+    - matchArgs:
+      - index: 0
+        operator: "Equal"
+        values:
+        - "/etc/shadow"
+      matchActions:
+      - action: Post
+
+---
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: network-monitoring
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: tetragon-policy
+    app.kubernetes.io/component: security-monitoring
+    policy.tetragon.io/category: network-security
+spec:
+  kprobes:
+  - call: "tcp_connect"
+    syscall: false
+    args:
+    - index: 0
+      type: "sock"
+    selectors:
+    - matchArgs:
+      - index: 0
+        operator: "NotDAddr"
+        values:
+        - "127.0.0.1"
+        - "::1"
+      matchActions:
+      - action: Post
+
+---
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: mount-monitoring
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: tetragon-policy
+    app.kubernetes.io/component: security-monitoring
+    policy.tetragon.io/category: container-security
+spec:
+  kprobes:
+  - call: "sys_mount"
+    syscall: true
+    args:
+    - index: 0
+      type: "string"
+    - index: 1
+      type: "string"
+    - index: 2
+      type: "string"
+    - index: 3
+      type: "uint64"
+    - index: 4
+      type: "string"
+    selectors:
+    - matchArgs:
+      - index: 1
+        operator: "Prefix"
+        values:
+        - "/proc"
+      matchActions:
+      - action: Post
+    - matchArgs:
+      - index: 1
+        operator: "Prefix"
+        values:
+        - "/sys"
+      matchActions:
+      - action: Post
