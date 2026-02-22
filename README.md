@@ -131,21 +131,31 @@ This command will:
 make demo
 ```
 
-### 3. Monitor Security Events
+### 3. Visualize Network Flows and Topology
+
+```bash
+# Launch Hubble UI and comprehensive visualization
+make visualize
+
+# Display architecture topology diagrams
+make topology
+```
+
+### 4. Monitor Security Events
 
 ```bash
 # Stream real-time Tetragon security events
 make watch
 ```
 
-### 4. Blast Radius Simulation
+### 5. Blast Radius Simulation
 
 ```bash
 # Focused demonstration of attack containment
 make blast-demo
 ```
 
-### 5. Cleanup
+### 6. Cleanup
 
 ```bash
 # Remove all resources
@@ -162,6 +172,8 @@ make cleanup
 | `make setup` | Complete environment setup |
 | `make demo` | Interactive step-by-step demonstration |
 | `make blast-demo` | Focused blast radius attack simulation |
+| `make visualize` | Launch Hubble UI and network flow visualization |
+| `make topology` | Display vCluster architecture diagrams |
 | `make watch` | Stream real-time security events |
 | `make status` | Show cluster and component status |
 | `make logs` | Display recent component logs |
@@ -197,6 +209,25 @@ exit
 ./scripts/log-streamer.sh --recent
 ```
 
+#### Topology and Visualization Commands
+
+```bash
+# Show architecture diagrams with real data
+./scripts/topology-viewer.sh diagram
+
+# Display detailed cluster topology
+./scripts/topology-viewer.sh detailed
+
+# Show tenant isolation views
+./scripts/topology-viewer.sh tenants
+
+# Compare security postures
+./scripts/topology-viewer.sh security
+
+# Generate comprehensive topology report
+./scripts/topology-viewer.sh report
+```
+
 #### Manual Attack Simulation
 
 ```bash
@@ -211,41 +242,41 @@ kubectl exec -n shared-tenant-a $POD -- /bin/sh -c 'ls -la /host'
 
 ## Demonstration Scenarios
 
-### Scenario 1: Shared Namespace Vulnerability
+### Scenario 1: Network Flow Visualization
 
-**Objective**: Demonstrate blast radius problem in traditional multi-tenancy
+**Objective**: Visualize network isolation using Cilium Hubble UI
 
-**Steps**:
-1. Deploy workloads in shared namespaces (tenant-a and tenant-b)
-2. Compromise tenant-a workload
-3. Show cross-tenant resource visibility
-4. Demonstrate privilege escalation potential
+**Command**: `make visualize`
 
-**Expected Outcome**: Tenant A can access Tenant B resources, demonstrating the blast radius problem.
+**What it shows**:
+- Real-time network traffic flows between pods
+- Namespace-based traffic isolation
+- Cross-tenant communication blocking
+- Network policy enforcement
 
-### Scenario 2: vCluster Isolation
+### Scenario 2: Architecture Comparison
 
-**Objective**: Show how vCluster prevents blast radius propagation
+**Objective**: Compare shared namespace vs vCluster approaches
 
-**Steps**:
-1. Connect to tenant-a vCluster
-2. Attempt to access tenant-b resources
-3. Show complete API isolation
-4. Verify tenant-b continues operating normally
+**Command**: `make topology`
 
-**Expected Outcome**: Cross-tenant access is completely blocked, proving effective isolation.
+**What it shows**:
+- Visual ASCII diagrams of cluster architecture
+- Pod distribution across namespaces
+- API server isolation boundaries
+- Security risk differences
 
-### Scenario 3: Runtime Security Detection
+### Scenario 3: Tenant Isolation Verification
 
-**Objective**: Demonstrate Tetragon's real-time monitoring capabilities
+**Objective**: Prove complete API isolation between tenants
 
-**Steps**:
-1. Start Tetragon event monitoring
-2. Execute various commands in tenant workloads
-3. Show real-time security event detection
-4. Analyze event patterns and threat indicators
+**Commands**: `./scripts/topology-viewer.sh tenants`
 
-**Expected Outcome**: All security-relevant activities are detected and logged in real-time.
+**What it shows**:
+- Each tenant's isolated view of the cluster
+- Namespace visibility per tenant
+- Resource access boundaries
+- API server separation
 
 ## Security Policies
 
@@ -354,6 +385,8 @@ cilium connectivity test --test-concurrency 1
 
 - **Setup logs**: `/tmp/blast-radius-poc-setup.log`
 - **Tetragon events**: `/tmp/tetragon-events-*.log`
+- **Topology reports**: `/tmp/vcluster-topology-*.txt`
+- **Comparison reports**: `/tmp/vcluster-comparison-*.txt`
 - **Component logs**: `kubectl logs -n kube-system -l <component-selector>`
 
 ## Architecture Decisions

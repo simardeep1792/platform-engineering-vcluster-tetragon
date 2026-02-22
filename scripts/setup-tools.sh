@@ -1,11 +1,5 @@
 #!/bin/bash
 
-# Platform Engineering Tool Installation and Validation Script
-# Ensures all required tools are installed and properly configured
-# 
-# Author: Platform Engineering Team
-# Version: 1.0.0
-
 set -euo pipefail
 
 # Configuration variables
@@ -20,28 +14,22 @@ readonly REQUIRED_TOOLS=(
     "docker:Docker Engine"
 )
 
-# Color codes for output formatting
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly YELLOW='\033[1;33m'
-readonly BLUE='\033[0;34m'
-readonly NC='\033[0m'
 
 # Logging functions
 log_info() {
-    echo -e "${BLUE}[INFO]${NC} $*" | tee -a "${LOG_FILE}"
+    echo "[INFO] $*" | tee -a "${LOG_FILE}"
 }
 
 log_success() {
-    echo -e "${GREEN}[SUCCESS]${NC} $*" | tee -a "${LOG_FILE}"
+    echo "[SUCCESS] $*" | tee -a "${LOG_FILE}"
 }
 
 log_warning() {
-    echo -e "${YELLOW}[WARNING]${NC} $*" | tee -a "${LOG_FILE}"
+    echo "[WARNING] $*" | tee -a "${LOG_FILE}"
 }
 
 log_error() {
-    echo -e "${RED}[ERROR]${NC} $*" | tee -a "${LOG_FILE}"
+    echo "[ERROR] $*" | tee -a "${LOG_FILE}"
 }
 
 # Tool installation functions
@@ -59,7 +47,7 @@ install_kind() {
             "Darwin-arm64") os_arch="darwin-arm64" ;;
             *) log_error "Unsupported platform: $(uname -s)-$(uname -m)"; exit 1 ;;
         esac
-        
+
         curl -Lo ./kind "https://kind.sigs.k8s.io/dl/${kind_version}/kind-${os_arch}"
         chmod +x ./kind
         sudo mv ./kind /usr/local/bin/kind
@@ -82,7 +70,7 @@ install_kubectl() {
             "Darwin-arm64") os_arch="darwin/arm64" ;;
             *) log_error "Unsupported platform: $(uname -s)-$(uname -m)"; exit 1 ;;
         esac
-        
+
         curl -LO "https://dl.k8s.io/release/${kubectl_version}/bin/${os_arch}/kubectl"
         chmod +x kubectl
         sudo mv kubectl /usr/local/bin/
@@ -114,7 +102,7 @@ install_vcluster() {
             "Darwin-arm64") os_arch="darwin-arm64" ;;
             *) log_error "Unsupported platform: $(uname -s)-$(uname -m)"; exit 1 ;;
         esac
-        
+
         curl -L -o vcluster "https://github.com/loft-sh/vcluster/releases/latest/download/vcluster-${os_arch}"
         chmod +x vcluster
         sudo mv vcluster /usr/local/bin/
@@ -136,7 +124,7 @@ install_cilium() {
             "Darwin-arm64") os_arch="darwin-arm64" ;;
             *) log_error "Unsupported platform: $(uname -s)-$(uname -m)"; exit 1 ;;
         esac
-        
+
         curl -L --fail --remote-name-all "https://github.com/cilium/cilium-cli/releases/download/${cilium_cli_version}/cilium-${os_arch}.tar.gz{,.sha256sum}"
         sha256sum --check cilium-${os_arch}.tar.gz.sha256sum
         tar xzvf cilium-${os_arch}.tar.gz
@@ -153,12 +141,12 @@ check_docker() {
         log_info "Linux: Follow instructions at https://docs.docker.com/engine/install/"
         return 1
     fi
-    
+
     if ! docker info >/dev/null 2>&1; then
         log_error "Docker daemon is not running. Please start Docker."
         return 1
     fi
-    
+
     log_success "Docker is installed and running"
     return 0
 }
@@ -167,14 +155,14 @@ check_docker() {
 validate_tool() {
     local tool_name="$1"
     local description="$2"
-    
+
     log_info "Validating ${description}..."
-    
+
     if ! command -v "${tool_name}" >/dev/null 2>&1; then
         log_warning "${description} is not installed"
         return 1
     fi
-    
+
     # Additional validation based on tool
     case "${tool_name}" in
         "kind")
@@ -206,21 +194,21 @@ validate_tool() {
             log_success "${description} is installed"
             ;;
     esac
-    
+
     return 0
 }
 
 install_missing_tool() {
     local tool_name="$1"
     local description="$2"
-    
+
     case "${tool_name}" in
         "kind") install_kind ;;
         "kubectl") install_kubectl ;;
         "helm") install_helm ;;
         "vcluster") install_vcluster ;;
         "cilium") install_cilium ;;
-        "docker") 
+        "docker")
             log_error "Please install Docker manually"
             return 1
             ;;
@@ -254,22 +242,22 @@ setup_platform_specific() {
 main() {
     local missing_tools=()
     local failed_installations=()
-    
+
     log_info "Starting Platform Engineering tool validation and installation"
     log_info "Log file: ${LOG_FILE}"
-    
+
     # Clear previous log
     > "${LOG_FILE}"
-    
+
     # Platform-specific setup
     setup_platform_specific
-    
+
     # Check Docker first as it's required for KIND
     if ! check_docker; then
         log_error "Docker validation failed. Please install and start Docker."
         exit 1
     fi
-    
+
     # Validate all tools
     log_info "Validating required tools..."
     for tool_entry in "${REQUIRED_TOOLS[@]}"; do
@@ -278,7 +266,7 @@ main() {
             missing_tools+=("${tool_name}:${description}")
         fi
     done
-    
+
     # Install missing tools
     if [ ${#missing_tools[@]} -gt 0 ]; then
         log_info "Installing missing tools..."
@@ -289,7 +277,7 @@ main() {
             fi
         done
     fi
-    
+
     # Final validation
     log_info "Performing final validation..."
     for tool_entry in "${REQUIRED_TOOLS[@]}"; do
@@ -298,7 +286,7 @@ main() {
             failed_installations+=("${tool_name}:${description}")
         fi
     done
-    
+
     # Report results
     if [ ${#failed_installations[@]} -eq 0 ]; then
         log_success "All required tools are installed and validated successfully"
