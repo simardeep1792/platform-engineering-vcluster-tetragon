@@ -13,6 +13,8 @@ Traditional Kubernetes multi-tenancy using namespaces alone creates significant 
 
 ## Architecture Overview
 
+![Architecture Diagram](Archi-image.png)
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     HOST CLUSTER (KIND)                     │
